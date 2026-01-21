@@ -1,0 +1,19 @@
+ANLEITUNG ZUR ERSTELLUNG DER .EXE DATEI
+
+1. Voraussetzungen installieren:
+   Öffnen Sie ein Terminal (cmd oder PowerShell) und führen Sie folgenden Befehl aus, um die benötigten Bibliotheken zu installieren:
+   
+   pip install pywebview pyinstaller
+
+2. .exe Datei erstellen:
+   Führen Sie im gleichen Terminal (im Ordner wo die bussgeldrechner.py liegt) folgenden Befehl aus:
+   
+   pyinstaller --noconsole --onefile --name "Bussgeldrechner" bussgeldrechner.py
+
+3. Ergebnis:
+   Nachdem der Prozess durchgelaufen ist, finden Sie die fertige "Bussgeldrechner.exe" im Ordner "dist".
+   Sie können diese Datei nun auf jeden Windows PC kopieren und ausführen.
+
+HINWEIS:
+- Die Datei "bussgeldrechner.py" enthält bereits alle Bilder, Sounds, Schriftarten und den Code. Sie benötigen keine weiteren Dateien, damit die .exe funktioniert.
+- Beim ersten Start kann es kurz dauern, bis das Fenster erscheint.

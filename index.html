@@ -1,0 +1,853 @@
+    <!-- pdf.js für PDF-Parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.2.67/pdf.min.js"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-YPG1HW1RHT"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    
+      gtag('config', 'G-YPG1HW1RHT');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bußgeldrechner DE01</title>
+    <script src="index.js"></script>
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="DOJ_logo.png?" sizes="32x32" type="image/png">
+    <meta content="Bußgeldrechner DE 01" property="og:title" />
+    <meta content="Bußgeldrechner für GrandRP DE 01 - Edited by Lenny McCalley | 179418" property="og:description" />
+    <meta content="#ffa600" data-react-helmet="true" name="theme-color" />
+
+    <link rel="stylesheet" href="https://kit-pro.fontawesome.com/releases/v6.2.1/css/pro.min.css">
+    <link rel="stylesheet" href="notifications.css">
+    <script src="notifications.js"></script>
+    <!-- jsPDF Bibliothek -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+    <!-- Drag & Drop Overlay -->
+    <div id="pdfDropOverlay" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:99999;background:rgba(33,118,255,0.15);backdrop-filter:blur(2px);align-items:center;justify-content:center;font-size:2rem;color:#2176ff;font-weight:bold;pointer-events:none;transition:opacity 0.2s;">
+        PDF zum Importieren hier ablegen...
+    </div>
+
+    <!-- Audio für Checkbox -->
+    <audio id="checkboxSound" src="checkbox.mp3" preload="auto"></audio>
+
+
+    <div id="scriptingDiv" style="display: none;">
+        <div id="disclaimerBackgroundBlocker"></div>
+        <div id="disclaimer">
+            <div id="disclaimer_title"><i id="disclaimer_title_warning" class="fa-regular fa-triangle-exclamation"></i> Disclaimer</div>
+            <div id="disclaimer_text">
+                <p>Dieser Bußgeldrechner ist Aktuell. Stand: 23.12.2025</p>
+                <p class="disclaimer_warning"><strong>[Achtung]</strong> Es wird keine Haftung für falsch ausgestellte Akten übernommen</p>
+            </div>
+            <button id="disclaimer_button" onclick="JavaScript:disclaimerAccepted()">Warnung verstanden</button>
+            <div id="updatesDialog" class="fadeDialog" style="display:none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #222; border-radius: 16px; box-shadow: 0 4px 32px #00000080; z-index: 9999; min-width: 400px; max-width: 90vw; padding: 0; overflow: hidden; text-align: center; opacity:0; transition: opacity 0.5s;">
+                <div style="background-color: #2a2a2a; padding: 20px; color: white; font-size: 2rem; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3); position: relative; z-index: 1;">Update</div>
+                <div style="padding: 30px; color: white; font-size: 1.1rem; line-height: 1.6;">
+                    Ab sofort kannst du Bußgeld-PDFs direkt herunterladen und speichern!
+                </div>
+                <div style="padding-bottom: 30px;">
+                    <button onclick="JavaScript:updatesAccepted()" id="updatesDialogClose" style="background: #2196f3; color: white; font-weight: bold; border: none; border-radius: 8px; padding: 8px 24px; font-size: 1rem; cursor: pointer;">Schließen</button>
+                </div>
+            </div>
+        </div>
+
+    <div id="header">
+        <div id="title">Bußgeldrechner</div>
+        <div id="credits">FIB Intern - VS NfD</div>
+        <div id="searchbar">
+            <div class="searchbar-anim-wrapper">
+                <input id="searchbar_input" oninput="JavaScript:searchFine()" type="text" placeholder="Nach Straftat oder Paragraph suchen">
+            </div>
+        </div>
+    </div>
+
+<div id="contentbox">
+    <div id="fineslist">
+        <table>
+            <tr id="finesHeader">
+                <th style="width: 15%;">Paragraph</th>
+                <th style="width: 55%;">Strafbestand</th>
+                <th style="width: 15%;">Haftstrafe</th>
+                <th style="width: 15%;">Bußgeld</th>
+            </tr>
+            <tbody id="stvo">
+            <tr class="categoryHeader">
+                <th></th>
+                <th>Straßenverkehrsordnung (StVO)</th>
+                <th></th>
+                <th></th>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §2</td>
+                <td class="fineText">Gefährdung anderer Verkehrsteilnehmer</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §4</td>
+                <td class="fineText">Missachten von Rechtsfahrgebot</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="8000">$8.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="true" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §5</td>
+                <td class="fineText">Überschreiten der Fahrzeugkapazitäten</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §6</td>
+                <td class="fineText">Fahren mit demoliertem Fahrzeug</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="2000">$2.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §7</td>
+                <td class="fineText">Fahren ohne Licht (Dunkelheit, Wetterverhältnissen)</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine addPlateInList" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §8</td>
+                <td class="fineText">Geschwindigkeitsüberschreitung 10 - 40 km/h</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine addPlateInList" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §8</td>
+                <td class="fineText">Geschwindigkeitsüberschreitung 41 - 60 km/h</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine addPlateInList" onclick="JavaScript:selectFine(event)" data-removedriverlicence="true" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §8</td>
+                <td class="fineText">Geschwindigkeitsüberschreitung 61 - 100 km/h</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="15000">$15.000</td>
+            </tr>
+            <tr class="showing fine addPlateInList" onclick="JavaScript:selectFine(event)" data-removedriverlicence="true" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §8</td>
+                <td class="fineText">Geschwindigkeitsüberschreitung ab 101 km/h</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="20000">$20.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §9 Art. 3</td>
+                <td class="fineText">Fahren ohne gültige Zulassung</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §10 Art. 1</td>
+                <td class="fineText">Missachten von Rechts vor Links</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="8000">$8.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §10 Art. 2</td>
+                <td class="fineText">Missachten von Verkehrsschildern</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="2000">$2.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §10 Art. 4</td>
+                <td class="fineText">Fahren ohne genügend Tankkapazität</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §10 Art. 6</td>
+                <td class="fineText">Nutzung eines Mobilgeräts am Steuer</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="3000">$3.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §10 Art. 7</td>
+                <td class="fineText">Lärmbelästigung / Unnötiges Hupen</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="20000">$20.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §10 Art. 9(1)</td>
+                <td class="fineText">Überholen auf der rechten Fahrbahn</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="true" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §10 Art. 12</td>
+                <td class="fineText">Fahren abseits von gekennzeichneten Wegen</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="8000">$8.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="true" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §10 Art. 16</td>
+                <td class="fineText">Fahren auf der entgegengesetzten Fahrtrichtung</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="30000">$30.000</td>
+            </tr>
+            <tr class="showing fine addPlateInList" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §12.1</td>
+                <td class="fineText">Falsch Parken / Halten</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine addPlateInList" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §12.3</td>
+                <td class="fineText">Bergung aus nicht befahrbarem Gelände</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="20000">$20.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="true" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §17 Art. 1+2</td>
+                <td class="fineText">Fahren im berauschten Zustand</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)">☆</font></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §19</td>
+                <td class="fineText">Fahren ohne Erste-Hilfe-Kit (Kofferraum)</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §20</td>
+                <td class="fineText">Fahren ohne Gurt (nicht angeschnallt)</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="true" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §24</td>
+                <td class="fineText">Fahrerflucht</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐</td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §26</td>
+                <td class="fineText">Abschleppkosten</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="20000">$20.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="true" data-removeweaponlicence="false">
+                <td class="paragraph">StVO §28</td>
+                <td class="fineText">Sharing-Cars mit Anti-Radar wurde nicht aus dem Verkehr gezogen</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="30000">$30.000</td>
+            </tr>
+            </tbody>
+            <tr class="categoryHeader">
+                <th></th>
+                <th>Psychische & Physische Integrität (StGB)</th>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §3.1</td>
+                <td class="fineText">Beleidigung</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §3.2</td>
+                <td class="fineText">Belästigung</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §3.3</td>
+                <td class="fineText">Drohung</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §4.1</td>
+                <td class="fineText">Versuchter Mord / Mord</td>
+                <td class="wantedAmount" data-wantedamount="4">⭐⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="30000">$30.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §4.2</td>
+                <td class="fineText">Körperverletzung</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐</td>
+                <td class="fineAmount" data-fineamount="15000">$15.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §4.3</td>
+                <td class="fineText">Körperverletzung mit Todesfolge</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="20000">$20.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §4.4</td>
+                <td class="fineText">Gewaltsame Drohung</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="5000">☆</font></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §4.5</td>
+                <td class="fineText">Fahrlässige Tötung</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="20000">$20.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §5</td>
+                <td class="fineText">Sexuelle Belästigung</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="30000">$30.000 + $10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §20</td>
+                <td class="fineText">Sachbeschädigung</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="5000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="5000">☆</font></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000 + $5.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §21</td>
+                <td class="fineText">Unterlassene Hilfeleistung</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §26</td>
+                <td class="fineText">Prostitution</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §27</td>
+                <td class="fineText">Freiheitsberaubung / Geiselnahmen / Entführung</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="30000">$30.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §28</td>
+                <td class="fineText">Errichtung von Straßenbarrikaden</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000 + $10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §31</td>
+                <td class="fineText">Verhalten in der Öffentlichkeit</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §32</td>
+                <td class="fineText">Rassismus / Nachstellung (Stalking)</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="15000">$15.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §38</td>
+                <td class="fineText">Fischwilderei</td>
+                <td class="wantedAmount" data-wantedamount="0"></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §39</td>
+                <td class="fineText">Verleumdung</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="30000">$30.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §42</td>
+                <td class="fineText">Erpressung</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="45000">$45.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §43</td>
+                <td class="fineText">Androhung einer Straftat</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="5000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="5000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="5000">☆</font></td>
+                <td class="fineAmount" data-fineamount="20000">$20.000 + $5.000 pro ⭐</td>
+            </tr>
+            <tr class="categoryHeader">
+                <th></th>
+                <th>Wirtschaftskriminalität (StGB)</th>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §6 / §9</td>
+                <td class="fineText">Diebstahl / Betrug</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="5000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="5000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="5000">☆</font></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §7</td>
+                <td class="fineText">Fahrzeug Diebstahl</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐</td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §10.1</td>
+                <td class="fineText">Besitz illegaler Gegenstände</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐</td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §11</td>
+                <td class="fineText">Raub</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="25000">$25.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §12.1</td>
+                <td class="fineText">Geschäfts Raub / Ammu Rob</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐</td>
+                <td class="fineAmount" data-fineamount="35000">$35.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §12.3</td>
+                <td class="fineText">ATM Raub</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐</td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §13</td>
+                <td class="fineText">Einbruch</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐</td>
+                <td class="fineAmount" data-fineamount="15000">$15.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §14</td>
+                <td class="fineText">Steuerhinterziehung</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="50000">$50.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §30</td>
+                <td class="fineText">Hausfriedensbruch</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="25000">$25.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removeweaponlicence="false">
+                <td class="paragraph">StGB §41.1</td>
+                <td class="fineText">Besitz staatliches Eigentum (Waffen)</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="50000">$50.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §41.2</td>
+                <td class="fineText">Besitz staatliches Eigentum (Gegenstände)</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="50000">$50.000</td>
+            </tr>
+            <tr class="categoryHeader">
+                <th></th>
+                <th>Umgang mit Beamten (StGB)</th>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §15.1</td>
+                <td class="fineText">Nichtbeachten einer amtlichen Anweisung</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §15.2</td>
+                <td class="fineText">Entziehung polizeilicher Maßnahmen</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐</td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §15.3</td>
+                <td class="fineText">Behinderung eines Beamten bei der Arbeit</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐</td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §15.4</td>
+                <td class="fineText">Bestechung von Beamten</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐</td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §15.5</td>
+                <td class="fineText">Widerstand gegen Vollstreckungsbeamte</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐</td>
+                <td class="fineAmount" data-fineamount="20000">$20.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §15.6</td>
+                <td class="fineText">Behinderung des EMS bei der Arbeit</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §15.7</td>
+                <td class="fineText">Nicht ausweisen bei einer polizeilichen / Medizinischen Maßnahme</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐</td>
+                <td class="fineAmount" data-fineamount="15000">$15.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §16</td>
+                <td class="fineText">Befreiung von Gefangenen</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="30000">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §19</td>
+                <td class="fineText">Falsche Namensangabe</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §23</td>
+                <td class="fineText">Missbrauch von Notruf</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="30000">$30.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §24</td>
+                <td class="fineText">Amtsanmaßung</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="25000">$25.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §29</td>
+                <td class="fineText">Missachtung eines Platzverweises</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="20000">$20.000</td>
+            </tr>
+            <tr class="categoryHeader">
+                <th></th>
+                <th>Waffengesetz (WaffG)</th>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">WaffG §1</td>
+                <td class="fineText">Besitz legaler Waffen ohne Waffenschein</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="10000">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="true">
+                <td class="paragraph">WaffG §5.1</td>
+                <td class="fineText">Besitz illegaler Waffen</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="20000">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="true">
+                <td class="paragraph">WaffG §8.1</td>
+                <td class="fineText">Offenes Tragen einer Waffe</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="5000">☆</font></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000 + $5.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="true">
+                <td class="paragraph">WaffG §8.2</td>
+                <td class="fineText">Tragen einer Waffe in staatl. Einrichtungen</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="5000">$5.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="true">
+                <td class="paragraph">WaffG §11</td>
+                <td class="fineText">Ungesetzlicher Waffenhandel (An- & Verkauf)</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="25000">$25.000</td>
+            </tr>
+            <tr class="categoryHeader">
+                <th></th>
+                <th>Sperrzonen / Absperrungen / Kapitalverbrechen (StGB)</th>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StGB §17</td>
+                <td class="fineText">Durchbrechen von Absperrungen</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="15000">$15.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StGB §18</td>
+                <td class="fineText">Unerlaubtes Betreten eines militärischen Geländes</td>
+                <td class="wantedAmount" data-wantedamount="5">⭐⭐⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="50000">$50.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StGB §18.1</td>
+                <td class="fineText">Unerlaubtes Betreten von Sperrzonen</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="25000">$25.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="true" data-removeweaponlicence="false">
+                <td class="paragraph">StGB §18.1</td>
+                <td class="fineText">Unerlaubtes Befahren von Sperrzonen</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="25000">$25.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StGB §25</td>
+                <td class="fineText">Terrorismus (Deckt alle Strafen ab)</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="25000">$25.000</td>
+            </tr>
+            <tr class="categoryHeader">
+                <th></th>
+                <th>Betäubungsmittelgesetz (BtMG)</th>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">BtMG §2.1</td>
+                <td class="fineText">Kokainbesitz Klein ab 11 - 30</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="15000">$15.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">BtMG §2.1</td>
+                <td class="fineText">Marihuana besitz Klein 21 - 30</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="15000">$15.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">BtMG §2.1</td>
+                <td class="fineText">Drogenbesitz Mittel ab 31 - 50</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐</td>
+                <td class="fineAmount" data-fineamount="20000">$20.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">BtMG §2.1</td>
+                <td class="fineText">Drogenbesitz Groß 50+</td>
+                <td class="wantedAmount" data-wantedamount="2">⭐⭐</td>
+                <td class="fineAmount" data-fineamount="30000">$30.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">BtMG §2.2</td>
+                <td class="fineText">Drogenhandel (An- & Verkauf)</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="30000">$30.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">BtMG §2.1</td>
+                <td class="fineText">Drogen Herstellung</td>
+                <td class="wantedAmount" data-wantedamount="3">⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="30000">$30.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">BtMG §3</td>
+                <td class="fineText">Verkauf von Medizinprodukten bis 20 Medizinischen Gegenständen</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐</td>
+                <td class="fineAmount" data-fineamount="10000">$10.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">BtMG §3</td>
+                <td class="fineText">Verkauf von Medizinprodukten bis 50 Medizinischen Gegenständen</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="20000">$20.000</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">BtMG §3</td>
+                <td class="fineText">Verkauf von Medizinprodukten ab 51 Medizinischen Gegenständen</td>
+                <td class="wantedAmount" data-wantedamount="1">⭐<font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="0">☆</font></td>
+                <td class="fineAmount" data-fineamount="25000">$25.000</td>
+            </tr>
+            <tr class="categoryHeader">
+                <th></th>
+                <th>Strafprozessordnung (StPO)</th>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)" data-removedriverlicence="false" data-removeweaponlicence="false">
+                <td class="paragraph">StPO §6</td>
+                <td class="fineText">Bußgelder nicht bezahlt (500k voll)</td>
+                <td class="wantedAmount" data-wantedamount="5">⭐⭐⭐⭐⭐</td>
+                <td class="fineAmount" data-fineamount="0"></td>
+            </tr>
+            <tr class="categoryHeader">
+                <th></th>
+                <th>Beamtendienstgesetzbuch (BDG)</th>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">BDG §2</td>
+                <td class="fineText">Verhaltenskodex</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">BDG §3</td>
+                <td class="fineText">Dienstpflichten des Beamten</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">BDG §7</td>
+                <td class="fineText">Bestechlichkeit</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">BDG §8</td>
+                <td class="fineText">Vorteilsannahme & Vorteilsgewährung</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">BDG §9</td>
+                <td class="fineText">Verleitung eines Untergebenen/Kollegen zur Straftat</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">BDG §10</td>
+                <td class="fineText">Unterlassen der Diensthandlung</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">BDG §11</td>
+                <td class="fineText">Falschbeurkundung im Amt</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">StGB §40</td>
+                <td class="fineText">Weitergabe von Staatseigentum</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">BDG §13</td>
+                <td class="fineText">Hochverrat im öffentlichen Dienst</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">BDG §14</td>
+                <td class="fineText">Umgehung von Strafprozessen</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">BDG §15</td>
+                <td class="fineText">Verschwörung</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+            <tr class="showing fine" onclick="JavaScript:selectFine(event)">
+                <td class="paragraph">BDG §16</td>
+                <td class="fineText">Schmuggel</td>
+                <td class="wantedAmount" data-wantedamount="0"><font class="extrawanted1 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted2 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted3 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted4 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font><font class="extrawanted5 extrawanted" onclick="JavaScript:toggleExtraWanted(event)" data-addedfine="10000">☆</font></td>
+                <td class="fineAmount" data-fineamount="0">$10.000 pro ⭐</td>
+            </tr>
+        </table>
+    </div>
+
+        <div id="results">
+            <div id="resultsTitle">Ergebnis</div>
+            <div id="infoTitle"><i>Indem man die grauen Wanteds anklickt kann man auswählen ob diese hinzugefügt werden.</i></div>
+            <div class="result" id="fineResult"><b>Geldstrafe:</b> $0</div>
+            <div class="result" id="wantedsResult"><b>Wanteds:</b> 0</div>
+            <div class="result" id="reasonResult"><b>Grund:</b></div>
+            <div class="result" id="charactersResult"><b>Zeichen:</b> 0/150</div>
+            <div class="result" id="infoResult"><b>Information:</b></div>
+
+            <div id="rightsRead">
+                <input id="rightsRead_box" onchange="JavaScript:startCalculating()" type="checkbox" name="">
+                <label for="rightsRead_box"><font style="line-height: 25px;">Rechte und Tatvorwürfe vorgelesen</font><br><font style="font-size: 15px; font-weight: 400;">(Bestätigt, dass die Rechte und Tatvorwürfe vorgelesen wurden. Notwendig zum Kopieren des Grundes)</font></label>
+            </div>
+
+            <div id="checkbox">
+                <input id="reasonMode_box" onchange="JavaScript:startCalculating()" type="checkbox" name="">
+                <label style="line-height: 25px;" for="reasonMode_box">Nur höchstes Vergehen (Ein Grund)</label>
+            </div>
+
+
+            <div id="plateInput"><input id="plateInput_input" type="text" maxlength="8" placeholder="Kennzeichen" oninput="JavaScript:startCalculating()"></div>
+            <div id="blitzerInput"><input id="blitzerInput_input" type="text" maxlength="64" placeholder="Blitzerort" oninput="JavaScript:startCalculating()"></div>
+            <div id="systemwantedsInput"><input id="systemwantedsInput_input" type="text" maxlength="1" placeholder="Systemwanteds" oninput="JavaScript:startCalculating()"></div>
+            
+            <div id="übergabeInput">
+                <select name="" id="übergabeInput_select" onchange="JavaScript:startCalculating()">
+                    <option value="none">TV-Abtransport auswählen</option>
+                    <option value="lspd">Los Santos Police Department</option>
+                    <option value="sahp">San Andreas Highway Patrol</option>
+                    <option value="ng">National Guard</option>
+                    <option value="usss">United States Secret Service</option>
+                    <option value="fib">Federal Investigation Bureau</option>
+                </select>
+                <input id="übergabeInput_input" type="text" oninput="JavaScript:startCalculating()" placeholder="TV-Abtransport Beauftrager" maxlength="64">
+            </div>
+
+            <div id="notepadArea"><textarea id="notepadArea_input" name="" placeholder="Schreibe deine Notizen hier rein..." id="" rows="3"></textarea></div>
+
+            <div id="langerGrund">
+                <input id="langerGrund_box" onchange="JavaScript:toggleGrundInputs(); JavaScript:startCalculating()" type="checkbox" name="">
+            </div>
+            <div id="langerGrundInput" style="display: none;"><input id="langerGrundInput_input" type="text" placeholder="Langer Grund / Beweise" oninput="JavaScript:startCalculating()"></div>
+
+            <div id="reue">
+                <input id="reue_box" onchange="JavaScript:startCalculating()" type="checkbox" name="">
+                <label for="reue_box"><font id="checkboxfont1" style="line-height: 25px;">Reue</font><br><font style="font-size: 15px; font-weight: 400;">(Entfernt 2 Wanteds, 1 Wanted muss verbleiben gemäß StBG §35 - Reue)</font></label>
+            </div>
+
+            <div id="systemfehler">
+                <input id="systemfehler_box" onchange="JavaScript:startCalculating()" type="checkbox" name="">
+                <label style="line-height: 25px;" for="systemfehler_box">Systemfehler</label>
+            </div>
+
+            <div id="actionButtonsContainer">
+                <button id="rightsButton" onclick="JavaScript:showRightsDialog()">Rechte des Tatverdächtigen</button>
+                <button id="showButton" onclick="JavaScript:showFines()">Bußgelder anzeigen</button>
+                <button id="showAttorneysButton" onclick="JavaScript:showAttorneys()">Anwaltsregister anzeigen</button>
+                <button id="resetButton" onclick="JavaScript:resetButton()">Zurücksetzen</button>
+                <button id="pdfExportBtn" onclick="exportToPDF()">PDF generieren</button>
+                <button id="discordBtn" onclick="window.open('https://discord.gg/gta5grandcom','_blank')">GrandRP Discord</button>
+
+                <button id="lawsBtn" onclick="showLawsDialog()">Gesetzbücher</button>
+
+            <!-- Discord Widget Bild zentriert unter den Buttons -->
+
+            <!-- Gesetzbuch-Dialog -->
+            <div id="lawsDialog" class="fadeDialog" style="display:none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #222; border-radius: 16px; box-shadow: 0 4px 32px #00000080; z-index: 9999; min-width: 340px; max-width: 90vw; padding: 0; overflow: hidden; text-align: center; opacity:0; transition: opacity 0.5s;">
+                <div style="background-color: #2a2a2a; padding: 18px; color: white; font-size: 1.5rem; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3); position: relative; z-index: 1;">Gesetzbücher & Register</div>
+                <div style="padding: 24px 18px 18px 18px; display: flex; flex-direction: column; gap: 12px;">
+                    <button class="lawLinkBtn" onclick="window.open('https://docs.google.com/document/d/1N6BPhsYC12G86xT3Lixpyyl8yvy6fecNk4BO36mGuGg/edit?tab=t.0','_blank')">Öffentliches Gesetzbuch</button>
+                    <button class="lawLinkBtn" onclick="window.open('https://docs.google.com/document/d/1VCnokyqBWW1Vf4aCNkK34uLW7kA6JIJUu3LUlbOA19A/edit?tab=t.0','_blank')">Beamten Dienst Gesetzbuch</button>
+                    <button class="lawLinkBtn" onclick="window.open('https://docs.google.com/document/d/12N4-InKZ0uQFQvX3uuBWrNK9_MZFyr1fR6dtv_6xfYo/edit?tab=t.0#heading=h.jdapfhnrqwbt','_blank')">GVG / StPO</button>
+                    <button class="lawLinkBtn" onclick="window.open('https://docs.google.com/document/d/1cuTrfciC5WNQEW0JJruniLSZqg8pXnormDT8wZW-sHw/edit?tab=t.0','_blank')">JBeitrG</button>
+                    <button class="lawLinkBtn" onclick="window.open('https://docs.google.com/spreadsheets/d/1DufMS-4hxX75e9bJk_z3jSHqCcO6JmimoqYh6M94zP0/edit?gid=1898147490#gid=1898147490','_blank')">Straf- & Bußgeldkatalog / Anwaltsregister / Verkehrsgenehmigungen</button>
+                </div>
+                <button onclick="hideLawsDialog()" style="background: #ff1a1a; color: white; font-weight: bold; border: none; border-radius: 8px; padding: 8px 24px; font-size: 1rem; cursor: pointer; margin-bottom: 18px; margin-top: 8px;">Schließen</button>
+            </div>
+            </div>
+
+            <!-- Rechte-Dialog -->
+            <div id="rightsDialog" class="fadeDialog" style="display:none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #222; border-radius: 16px; box-shadow: 0 4px 32px #00000080; z-index: 9999; min-width: 400px; max-width: 90vw; padding: 0; overflow: hidden; text-align: center; opacity:0; transition: opacity 0.5s;">
+                <div style="background-color: #2a2a2a; padding: 20px; color: white; font-size: 2rem; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3); position: relative; z-index: 1;">Rechte des Tatverdächtigen</div>
+                <div style="padding: 30px; color: white; font-size: 1.1rem; line-height: 1.6;">
+                    Sie haben das Recht zu schweigen, alles was Sie sagen kann und wird gegen Sie verwendet werden.<br><br>
+                    Ab 3 Wanteds haben Sie das Recht auf einen staatlich anerkannten Anwalt, den Sie selbst benennen müssen. Wenn kein Anwalt verfügbar ist, wird Ihnen keiner gestellt.<br><br>
+                    Die Judikative übernimmt der Exekutivbeamte. Wenn ein Anwalt hinzugezogen wird, kann es länger als 25 Minuten dauern.<br><br>
+                    Haben Sie ihre Rechte verstanden?
+                </div>
+                               <div style="padding-bottom: 30px;">
+                    <button onclick="hideRightsDialog()" id="rightsDialogClose" style="background: #ff1a1a; color: white; font-weight: bold; border: none; border-radius: 8px; padding: 8px 24px; font-size: 1rem; cursor: pointer;">Schließen</button>
+                </div>
+            </div>
+
+                    <!-- TOW Rechner Frame Popup -->
+                    <div id="towDialog" class="fadeDialog" style="display:none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 16px; box-shadow: 0 4px 32px #00000080; z-index: 9999; min-width: 350px; max-width: 90vw; padding: 0; text-align: center; opacity:0; transition: opacity 0.5s;">
+                        <div style="width: 90vw; max-width: 1200px; height: 80vh; margin-bottom: 0; border: none; border-radius: 16px; background: #222; box-shadow: none; backdrop-filter: none;">
+                            <iframe src="tow.html" style="width:100%; height:100%; border:none; border-radius: 16px;"></iframe>
+                        </div>
+                        <div style="display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 16px; margin-top: 18px; margin-bottom: 0; background: none;">
+                            <button onclick="hideTowFrame()" style="background: #ff1a1a; color: white; font-weight: bold; border: none; border-radius: 24px; padding: 12px 36px; font-size: 1.1rem; cursor: pointer; margin-top: 2px; margin-bottom: 8px;">Schließen</button>
+                        </div>
+                    </div>
+        </div>
+
+        <div id="finesListContainer" style="pointer-events: none;">
+            <div id="finesListContainer_title">Auflistung der zu vergebenen Geldstrafen</div>
+            <table id="finesListTable">
+                <tr>
+                    <th style="width: 80%;">Grund für die Geldstrafe</th>
+                    <th style="width: 20%;">Bußgeld</th>
+                </tr>
+
+            </table>
+        </div>
+
+        <div id="attorneyContainer" style="pointer-events: none;">
+<iframe src="https://docs.google.com/spreadsheets/d/1DufMS-4hxX75e9bJk_z3jSHqCcO6JmimoqYh6M94zP0/htmlview?gid=690010630&widget=true&headers=false" width="100%" height="600" frameborder="0"></iframe>
+<iframe src="https://docs.google.com/spreadsheets/d/e/2PACX-1vQwKkQwKkQwKkQwKkQwKkQwKkQwKkQwKkQwKkQwKkQwKkQwKkQwKkQwKkQwKkQwKkQwKkQw/pubhtml?gid=690010630&single=true&widget=true&headers=false" width="100%" height="600" frameborder="0" style="border:0;overflow:hidden;"></iframe>
+        </div>
+    <div id="standartNotifications"></div>
+</body>
+</html>
